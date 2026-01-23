@@ -10,13 +10,17 @@ import SwiftUI
 struct ContentView: View {
     @State private var wordsGuessed = 0
     @State private var wordsMissed = 0
-    @State private var wordsToGuess = ["SWIFT", "DOG","CAT"]
     @State private var gameStatusMessage = "How Many Guesses to Uncover the Hidden Word?"
+    @State private var currentWordIndex = 0
     @State private var guessedLetter = ""
-    @State private var currentWord = 0
+    @State private var wordToGuess = ""
+    @State private var lettersGuessed = ""
+    @State private var revealedword = ""
     @State private var imageName = "flower8"
     @State private var playAgainHidden = true
     @FocusState private var textFieldIsFocused: Bool
+    private var wordsToGuess = ["SWIFT", "DOG","CAT"]
+    
     var body: some View {
         VStack {
             HStack {
@@ -38,7 +42,7 @@ struct ContentView: View {
                 .padding()
             
             //TODO: Switch to wordsToGuess [CurremtWord ]
-            Text("_ _ _ _ _")
+            Text(revealedword)
                 .font(.title)
             
             if playAgainHidden {
@@ -63,13 +67,18 @@ struct ContentView: View {
                             guessedLetter = String(lastChar).uppercased()
                         }
                         .focused($textFieldIsFocused)
+                        .onSubmit {
+                            guard guessedLetter != "" else {
+                                return
+                            }
+                            guessALetter()
+                        }
                     Button("Guess a Letter:") {
-                        //TODO: Guess a Letter button action here
-                        textFieldIsFocused = false
+                        guessALetter()
                         
                     }
                     .buttonStyle(.bordered)
-                    .tint(.pink)
+                    .tint(.mint)
                     .disabled(guessedLetter.isEmpty)
                 }
             } else {
@@ -88,8 +97,22 @@ struct ContentView: View {
                 .scaledToFit()
         }
         .ignoresSafeArea(edges: .bottom)
+        .onAppear {
+            wordToGuess = wordsToGuess[currentWordIndex]
+            //CREATE A STRING FROM A REPEATING VALUE
+            revealedword = "_" + String(repeating: "_", count: wordToGuess.count-1)
+        }
+    }
+    func guessALetter() {
+        textFieldIsFocused = false
+        lettersGuessed = lettersGuessed + guessedLetter
+        revealedword = wordToGuess.map{ letter in
+            lettersGuessed.contains(letter) ? "\(letter)" : "_"
+        }.joined(separator: "")
+        guessedLetter = ""
     }
 }
+
 
 #Preview {
     ContentView()
